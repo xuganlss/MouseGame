@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小狗赛跑游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(to bottom, #87CEEB, #98FB98);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .race-track {
+            position: relative;
+            height: 400px;
+            background: linear-gradient(to right, #90EE90, #98FB98);
+            border: 3px solid #228B22;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .track-line {
+            position: absolute;
+            height: 100px;
+            width: 100%;
+            border-bottom: 2px dashed #666;
+        }
+
+        .track-line:nth-child(1) { top: 50px; }
+        .track-line:nth-child(2) { top: 150px; }
+        .track-line:nth-child(3) { top: 250px; }
+
+        .finish-line {
+            position: absolute;
+            right: 10px;
+            top: 0;
+            bottom: 0;
+            width: 5px;
+            background: repeating-linear-gradient(
+                to bottom,
+                #000 0px,
+                #000 10px,
+                #fff 10px,
+                #fff 20px
+            );
+        }
+
+        .dog {
+            position: absolute;
+            width: 60px;
+            height: 40px;
+            font-size: 30px;
+            line-height: 40px;
+            text-align: center;
+            transition: left 0.1s linear;
+            cursor: pointer;
+        }
+
+        .dog1 {
+            top: 30px;
+            left: 10px;
+        }
+
+        .dog2 {
+            top: 130px;
+            left: 10px;
+        }
+
+        .dog3 {
+            top: 230px;
+            left: 10px;
+        }
+
+        .dog4 {
+            top: 330px;
+            left: 10px;
+        }
+
+        .dog.running {
+            animation: dogRun 0.3s infinite alternate;
+        }
+
+        @keyframes dogRun {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-3px); }
+        }
+
+        .controls {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #FF6B6B, #FF8E53);
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-label {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .score-value {
+            font-size: 24px;
+            color: #FF6B6B;
+            font-weight: bold;
+        }
+
+        .winner-message {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #FF6B6B;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            display: none;
+        }
+
+        .game-info {
+            text-align: center;
+            margin: 10px 0;
+            color: #666;
+            font-size: 16px;
+        }
+
+        .clouds {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 50px;
+            opacity: 0.8;
+            animation: float 20s infinite linear;
+        }
+
+        .cloud::before,
+        .cloud::after {
+            content: '';
+            position: absolute;
+            background: white;
+            border-radius: 50px;
+        }
+
+        .cloud1 {
+            width: 60px;
+            height: 20px;
+            top: 20%;
+            animation-duration: 25s;
+        }
+
+        .cloud1::before {
+            width: 30px;
+            height: 30px;
+            top: -15px;
+            left: 10px;
+        }
+
+        .cloud1::after {
+            width: 40px;
+            height: 25px;
+            top: -10px;
+            right: 10px;
+        }
+
+        .cloud2 {
+            width: 80px;
+            height: 25px;
+            top: 10%;
+            animation-duration: 30s;
+            animation-delay: -5s;
+        }
+
+        .cloud2::before {
+            width: 35px;
+            height: 35px;
+            top: -18px;
+            left: 15px;
+        }
+
+        .cloud2::after {
+            width: 45px;
+            height: 30px;
+            top: -12px;
+            right: 15px;
+        }
+
+        @keyframes float {
+            0% { transform: translateX(-100px); }
+            100% { transform: translateX(calc(100vw + 100px)); }
+        }
+    </style>
+</head>
+<body>
+    <div class="clouds">
+        <div class="cloud cloud1"></div>
+        <div class="cloud cloud2"></div>
+    </div>
+
+    <div class="game-container">
+        <h1>🐕 小狗赛跑游戏 🏁</h1>
+
+        <div class="game-info">
+            点击开始比赛，看看哪只小狗能获得冠军！
+        </div>
+
+        <div class="score-board">
+            <div class="score-item">
+                <div class="score-label">比赛次数</div>
+                <div class="score-value" id="raceCount">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">🐕 小黄获胜</div>
+                <div class="score-value" id="dog1Wins">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">🐶 小棕获胜</div>
+                <div class="score-value" id="dog2Wins">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">🦮 小黑获胜</div>
+                <div class="score-value" id="dog3Wins">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">🐕‍🦺 小白获胜</div>
+                <div class="score-value" id="dog4Wins">0</div>
+            </div>
+        </div>
+
+        <div class="race-track">
+            <div class="track-line"></div>
+            <div class="track-line"></div>
+            <div class="track-line"></div>
+            <div class="finish-line"></div>
+
+            <div class="dog dog1" id="dog1">🐕</div>
+            <div class="dog dog2" id="dog2">🐶</div>
+            <div class="dog dog3" id="dog3">🦮</div>
+            <div class="dog dog4" id="dog4">🐕‍🦺</div>
+        </div>
+
+        <div class="winner-message" id="winnerMessage"></div>
+
+        <div class="controls">
+            <button class="btn" id="startBtn" onclick="startRace()">🏁 开始比赛</button>
+            <button class="btn" id="resetBtn" onclick="resetGame()">🔄 重置游戏</button>
+        </div>
+    </div>
+
+    <script>
+        let raceActive = false;
+        let raceCount = 0;
+        let dogWins = [0, 0, 0, 0];
+        let raceInterval;
+
+        const dogs = [
+            document.getElementById('dog1'),
+            document.getElementById('dog2'),
+            document.getElementById('dog3'),
+            document.getElementById('dog4')
+        ];
+
+        const dogNames = ['🐕 小黄', '🐶 小棕', '🦮 小黑', '🐕‍🦺 小白'];
+
+        function startRace() {
+            if (raceActive) return;
+
+            raceActive = true;
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('winnerMessage').style.display = 'none';
+
+            // 重置小狗位置
+            dogs.forEach(dog => {
+                dog.style.left = '10px';
+                dog.classList.add('running');
+            });
+
+            // 设置随机速度
+            const speeds = dogs.map(() => Math.random() * 3 + 2);
+
+            raceInterval = setInterval(() => {
+                let winner = null;
+
+                dogs.forEach((dog, index) => {
+                    const currentLeft = parseInt(dog.style.left) || 10;
+                    const newLeft = currentLeft + speeds[index];
+
+                    // 检查是否到达终点
+                    if (newLeft >= 720) {
+                        if (!winner) {
+                            winner = index;
+                        }
+                        dog.style.left = '720px';
+                    } else {
+                        dog.style.left = newLeft + 'px';
+                    }
+                });
+
+                if (winner !== null) {
+                    endRace(winner);
+                }
+            }, 50);
+        }
+
+        function endRace(winnerIndex) {
+            clearInterval(raceInterval);
+            raceActive = false;
+
+            // 停止跑步动画
+            dogs.forEach(dog => {
+                dog.classList.remove('running');
+            });
+
+            // 更新统计
+            raceCount++;
+            dogWins[winnerIndex]++;
+
+            // 显示获胜者
+            const winnerMessage = document.getElementById('winnerMessage');
+            winnerMessage.textContent = `🎉 ${dogNames[winnerIndex]} 获得了第一名！🏆`;
+            winnerMessage.style.display = 'block';
+
+            // 更新计分板
+            updateScoreBoard();
+
+            // 重新启用开始按钮
+            document.getElementById('startBtn').disabled = false;
+
+            // 3秒后自动重置位置
+            setTimeout(() => {
+                resetPositions();
+            }, 3000);
+        }
+
+        function resetPositions() {
+            dogs.forEach(dog => {
+                dog.style.left = '10px';
+                dog.classList.remove('running');
+            });
+        }
+
+        function resetGame() {
+            if (raceActive) {
+                clearInterval(raceInterval);
+                raceActive = false;
+            }
+
+            // 重置所有统计
+            raceCount = 0;
+            dogWins = [0, 0, 0, 0];
+
+            // 重置位置
+            resetPositions();
+
+            // 隐藏获胜消息
+            document.getElementById('winnerMessage').style.display = 'none';
+
+            // 重新启用开始按钮
+            document.getElementById('startBtn').disabled = false;
+
+            // 更新计分板
+            updateScoreBoard();
+        }
+
+        function updateScoreBoard() {
+            document.getElementById('raceCount').textContent = raceCount;
+            document.getElementById('dog1Wins').textContent = dogWins[0];
+            document.getElementById('dog2Wins').textContent = dogWins[1];
+            document.getElementById('dog3Wins').textContent = dogWins[2];
+            document.getElementById('dog4Wins').textContent = dogWins[3];
+        }
+
+        // 点击小狗时的互动效果
+        dogs.forEach((dog, index) => {
+            dog.addEventListener('click', () => {
+                if (!raceActive) {
+                    dog.style.transform = 'scale(1.2)';
+                    setTimeout(() => {
+                        dog.style.transform = 'scale(1)';
+                    }, 200);
+                }
+            });
+        });
+
+        // 初始化
+        updateScoreBoard();
+    </script>
+</body>
+</html>
