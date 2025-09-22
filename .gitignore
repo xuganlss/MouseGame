@@ -1,0 +1,43 @@
+# 系统文件
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.cache
+
+# 用户数据目录
+AppData/
+Local Settings/
+My Documents/
+Documents/
+Desktop/
+Downloads/
+Pictures/
+Music/
+Videos/
+Contacts/
+Cookies/
+Favorites/
+Links/
+Recent/
+Saved Games/
+Searches/
+SendTo/
+OneDrive/
+3D Objects/
+WPS Cloud Files/
+
+# Windows系统文件
+NTUSER.DAT*
+ntuser.dat*
+ntuser.ini
+"开始"菜单/
+
+# 开发工具配置
+.vscode/
+.cache/
+.claude*
+.docker/
+.gitconfig
+.modelscope/
+.node_repl_history
