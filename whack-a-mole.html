@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>打地鼠游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            max-width: 600px;
+            width: 95%;
+        }
+
+        .game-header {
+            margin-bottom: 30px;
+        }
+
+        .game-title {
+            font-size: 2.5rem;
+            color: #2d3436;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+        }
+
+        .info-item {
+            background: linear-gradient(135deg, #fd79a8, #e84393);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            min-width: 120px;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+            max-width: 450px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hole {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #8b4513, #654321);
+            border-radius: 50%;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+            box-shadow: inset 0 10px 20px rgba(0, 0, 0, 0.3);
+            transition: transform 0.1s;
+        }
+
+        .hole:active {
+            transform: scale(0.95);
+        }
+
+        .mole {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #d63031, #74b9ff);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, 150%);
+            transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            cursor: pointer;
+            border: 4px solid #2d3436;
+        }
+
+        .mole::before {
+            content: '🐭';
+            font-size: 2rem;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .mole.up {
+            transform: translate(-50%, -50%);
+        }
+
+        .mole.bonk {
+            transform: translate(-50%, -50%) scale(1.2);
+            background: linear-gradient(135deg, #00b894, #55a3ff);
+        }
+
+        .mole.special {
+            background: linear-gradient(135deg, #fdcb6e, #e17055);
+            animation: rainbow 1s infinite;
+        }
+
+        .mole.special::before {
+            content: '⭐';
+        }
+
+        @keyframes rainbow {
+            0%, 100% { filter: hue-rotate(0deg); }
+            50% { filter: hue-rotate(180deg); }
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #00b894, #00a085);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 120px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 184, 148, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn.stop {
+            background: linear-gradient(135deg, #d63031, #c0392b);
+        }
+
+        .btn.stop:hover {
+            box-shadow: 0 10px 20px rgba(214, 48, 49, 0.3);
+        }
+
+        .game-over {
+            display: none;
+            background: rgba(45, 52, 54, 0.95);
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .game-over-content {
+            text-align: center;
+            background: white;
+            color: #2d3436;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .high-score {
+            margin-top: 20px;
+            font-size: 1.1rem;
+            color: #636e72;
+        }
+
+        .particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #f39c12;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .level-indicator {
+            background: linear-gradient(135deg, #6c5ce7, #5f3dc4);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 1rem;
+            margin: 10px;
+            display: inline-block;
+        }
+
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 20px;
+            }
+
+            .hole {
+                width: 90px;
+                height: 90px;
+            }
+
+            .mole {
+                width: 60px;
+                height: 60px;
+            }
+
+            .mole::before {
+                font-size: 1.5rem;
+            }
+
+            .game-title {
+                font-size: 2rem;
+            }
+
+            .info-item {
+                font-size: 1rem;
+                padding: 8px 15px;
+                min-width: 100px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .game-board {
+                gap: 10px;
+            }
+
+            .hole {
+                width: 70px;
+                height: 70px;
+            }
+
+            .mole {
+                width: 50px;
+                height: 50px;
+            }
+
+            .mole::before {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <h1 class="game-title">🔨 打地鼠游戏</h1>
+            <div class="game-info">
+                <div class="info-item">
+                    <div>得分</div>
+                    <div id="score">0</div>
+                </div>
+                <div class="info-item">
+                    <div>时间</div>
+                    <div id="time">30</div>
+                </div>
+                <div class="info-item">
+                    <div>连击</div>
+                    <div id="combo">0</div>
+                </div>
+            </div>
+            <div class="level-indicator">
+                关卡 <span id="level">1</span>
+            </div>
+        </div>
+
+        <div class="game-board" id="gameBoard">
+            <div class="hole">
+                <div class="mole" data-hole="0"></div>
+            </div>
+            <div class="hole">
+                <div class="mole" data-hole="1"></div>
+            </div>
+            <div class="hole">
+                <div class="mole" data-hole="2"></div>
+            </div>
+            <div class="hole">
+                <div class="mole" data-hole="3"></div>
+            </div>
+            <div class="hole">
+                <div class="mole" data-hole="4"></div>
+            </div>
+            <div class="hole">
+                <div class="mole" data-hole="5"></div>
+            </div>
+            <div class="hole">
+                <div class="mole" data-hole="6"></div>
+            </div>
+            <div class="hole">
+                <div class="mole" data-hole="7"></div>
+            </div>
+            <div class="hole">
+                <div class="mole" data-hole="8"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn" id="startBtn">开始游戏</button>
+            <button class="btn stop" id="stopBtn" style="display: none;">停止游戏</button>
+            <button class="btn" id="resetBtn">重置记录</button>
+        </div>
+    </div>
+
+    <div class="game-over" id="gameOver">
+        <div class="game-over-content">
+            <h2>🎉 游戏结束!</h2>
+            <p>最终得分: <span id="finalScore">0</span></p>
+            <p>关卡等级: <span id="finalLevel">1</span></p>
+            <p class="high-score">历史最高分: <span id="highScore">0</span></p>
+            <br>
+            <button class="btn" onclick="location.reload()">再来一局</button>
+        </div>
+    </div>
+
+    <script>
+        class WhackAMoleGame {
+            constructor() {
+                this.score = 0;
+                this.time = 30;
+                this.combo = 0;
+                this.level = 1;
+                this.gameActive = false;
+                this.moles = document.querySelectorAll('.mole');
+                this.holes = document.querySelectorAll('.hole');
+                this.scoreDisplay = document.getElementById('score');
+                this.timeDisplay = document.getElementById('time');
+                this.comboDisplay = document.getElementById('combo');
+                this.levelDisplay = document.getElementById('level');
+                this.startBtn = document.getElementById('startBtn');
+                this.stopBtn = document.getElementById('stopBtn');
+                this.resetBtn = document.getElementById('resetBtn');
+                this.gameOver = document.getElementById('gameOver');
+                this.finalScore = document.getElementById('finalScore');
+                this.finalLevel = document.getElementById('finalLevel');
+                this.highScore = document.getElementById('highScore');
+
+                this.gameTimer = null;
+                this.moleTimer = null;
+                this.currentMole = null;
+                this.moleTimeout = null;
+
+                this.initGame();
+                this.loadHighScore();
+            }
+
+            initGame() {
+                this.startBtn.addEventListener('click', () => this.startGame());
+                this.stopBtn.addEventListener('click', () => this.stopGame());
+                this.resetBtn.addEventListener('click', () => this.resetHighScore());
+
+                this.moles.forEach((mole, index) => {
+                    mole.addEventListener('click', (e) => this.hitMole(e, index));
+                });
+            }
+
+            startGame() {
+                if (this.gameActive) return;
+
+                this.gameActive = true;
+                this.score = 0;
+                this.time = 30;
+                this.combo = 0;
+                this.level = 1;
+
+                this.updateDisplay();
+                this.startBtn.style.display = 'none';
+                this.stopBtn.style.display = 'inline-block';
+
+                this.gameTimer = setInterval(() => {
+                    this.time--;
+                    this.timeDisplay.textContent = this.time;
+
+                    if (this.time <= 0) {
+                        this.endGame();
+                    }
+                }, 1000);
+
+                this.spawnMole();
+                this.playSound('start');
+            }
+
+            stopGame() {
+                this.endGame();
+            }
+
+            endGame() {
+                this.gameActive = false;
+                clearInterval(this.gameTimer);
+                clearTimeout(this.moleTimeout);
+
+                this.hideMole();
+
+                this.startBtn.style.display = 'inline-block';
+                this.stopBtn.style.display = 'none';
+
+                this.finalScore.textContent = this.score;
+                this.finalLevel.textContent = this.level;
+
+                const currentHighScore = this.getHighScore();
+                if (this.score > currentHighScore) {
+                    localStorage.setItem('whackAMoleHighScore', this.score.toString());
+                    this.highScore.textContent = this.score;
+                    this.showParticles();
+                } else {
+                    this.highScore.textContent = currentHighScore;
+                }
+
+                this.gameOver.style.display = 'flex';
+                this.playSound('end');
+            }
+
+            spawnMole() {
+                if (!this.gameActive) return;
+
+                this.hideMole();
+
+                const randomHole = Math.floor(Math.random() * 9);
+                const mole = this.moles[randomHole];
+
+                const isSpecial = Math.random() < 0.1; // 10%几率出现特殊地鼠
+
+                if (isSpecial) {
+                    mole.classList.add('special');
+                }
+
+                mole.classList.add('up');
+                this.currentMole = mole;
+
+                const baseDelay = Math.max(500, 1500 - this.level * 100);
+                const moleVisibleTime = Math.max(800, 2000 - this.level * 150);
+
+                this.moleTimeout = setTimeout(() => {
+                    if (this.gameActive) {
+                        this.hideMole();
+                        this.resetCombo();
+                        setTimeout(() => this.spawnMole(), baseDelay);
+                    }
+                }, moleVisibleTime);
+            }
+
+            hitMole(event, holeIndex) {
+                event.stopPropagation();
+
+                if (!this.gameActive) return;
+
+                const mole = event.target;
+                if (!mole.classList.contains('up')) return;
+
+                const isSpecial = mole.classList.contains('special');
+                let points = isSpecial ? 50 : 10;
+
+                // 连击奖励
+                this.combo++;
+                if (this.combo > 1) {
+                    points *= Math.min(this.combo, 5); // 最大5倍连击奖励
+                }
+
+                this.score += points;
+                this.updateLevel();
+
+                mole.classList.add('bonk');
+                this.createScorePopup(points, event.clientX, event.clientY);
+
+                this.playSound(isSpecial ? 'special' : 'hit');
+                this.createParticles(event.clientX, event.clientY);
+
+                clearTimeout(this.moleTimeout);
+
+                setTimeout(() => {
+                    this.hideMole();
+                    const nextDelay = Math.max(200, 800 - this.level * 50);
+                    setTimeout(() => this.spawnMole(), nextDelay);
+                }, 200);
+
+                this.updateDisplay();
+            }
+
+            hideMole() {
+                this.moles.forEach(mole => {
+                    mole.classList.remove('up', 'bonk', 'special');
+                });
+                this.currentMole = null;
+            }
+
+            updateLevel() {
+                const newLevel = Math.floor(this.score / 100) + 1;
+                if (newLevel > this.level) {
+                    this.level = newLevel;
+                    this.createLevelUpEffect();
+                    this.playSound('levelup');
+                }
+            }
+
+            resetCombo() {
+                if (this.combo > 0) {
+                    this.combo = 0;
+                    this.updateDisplay();
+                }
+            }
+
+            updateDisplay() {
+                this.scoreDisplay.textContent = this.score;
+                this.comboDisplay.textContent = this.combo;
+                this.levelDisplay.textContent = this.level;
+            }
+
+            createScorePopup(points, x, y) {
+                const popup = document.createElement('div');
+                popup.textContent = `+${points}`;
+                popup.style.cssText = `
+                    position: fixed;
+                    left: ${x}px;
+                    top: ${y}px;
+                    color: #e17055;
+                    font-size: 1.5rem;
+                    font-weight: bold;
+                    pointer-events: none;
+                    z-index: 1000;
+                    transform: translate(-50%, -50%);
+                    animation: scoreFloat 1s ease-out forwards;
+                `;
+
+                document.body.appendChild(popup);
+
+                setTimeout(() => {
+                    popup.remove();
+                }, 1000);
+            }
+
+            createParticles(x, y) {
+                for (let i = 0; i < 8; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    particle.style.left = x + 'px';
+                    particle.style.top = y + 'px';
+
+                    const angle = (i * 45) * Math.PI / 180;
+                    const velocity = 100 + Math.random() * 50;
+                    const vx = Math.cos(angle) * velocity;
+                    const vy = Math.sin(angle) * velocity;
+
+                    particle.style.animation = `particleFloat 0.8s ease-out forwards`;
+                    particle.style.setProperty('--vx', vx + 'px');
+                    particle.style.setProperty('--vy', vy + 'px');
+
+                    document.body.appendChild(particle);
+
+                    setTimeout(() => {
+                        particle.remove();
+                    }, 800);
+                }
+            }
+
+            createLevelUpEffect() {
+                const effect = document.createElement('div');
+                effect.textContent = `关卡 ${this.level}!`;
+                effect.style.cssText = `
+                    position: fixed;
+                    left: 50%;
+                    top: 50%;
+                    transform: translate(-50%, -50%);
+                    color: #6c5ce7;
+                    font-size: 3rem;
+                    font-weight: bold;
+                    pointer-events: none;
+                    z-index: 1000;
+                    animation: levelUpFloat 2s ease-out forwards;
+                `;
+
+                document.body.appendChild(effect);
+
+                setTimeout(() => {
+                    effect.remove();
+                }, 2000);
+            }
+
+            showParticles() {
+                for (let i = 0; i < 50; i++) {
+                    setTimeout(() => {
+                        const particle = document.createElement('div');
+                        particle.className = 'particle';
+                        particle.style.cssText = `
+                            position: fixed;
+                            left: ${Math.random() * window.innerWidth}px;
+                            top: ${window.innerHeight}px;
+                            background: hsl(${Math.random() * 360}, 70%, 60%);
+                            animation: celebrationFloat 3s ease-out forwards;
+                        `;
+                        document.body.appendChild(particle);
+
+                        setTimeout(() => {
+                            particle.remove();
+                        }, 3000);
+                    }, i * 50);
+                }
+            }
+
+            playSound(type) {
+                const freq = {
+                    hit: 800,
+                    special: 1200,
+                    start: 400,
+                    end: 300,
+                    levelup: 600
+                };
+
+                if (typeof AudioContext !== 'undefined' || typeof webkitAudioContext !== 'undefined') {
+                    const audioContext = new (AudioContext || webkitAudioContext)();
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+
+                    oscillator.frequency.setValueAtTime(freq[type] || 500, audioContext.currentTime);
+                    oscillator.type = 'square';
+
+                    gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+
+                    oscillator.start();
+                    oscillator.stop(audioContext.currentTime + 0.1);
+                }
+            }
+
+            getHighScore() {
+                return parseInt(localStorage.getItem('whackAMoleHighScore') || '0');
+            }
+
+            loadHighScore() {
+                this.highScore.textContent = this.getHighScore();
+            }
+
+            resetHighScore() {
+                localStorage.removeItem('whackAMoleHighScore');
+                this.highScore.textContent = '0';
+                alert('历史记录已重置！');
+            }
+        }
+
+        // CSS动画定义
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes scoreFloat {
+                0% {
+                    opacity: 1;
+                    transform: translate(-50%, -50%) scale(1);
+                }
+                100% {
+                    opacity: 0;
+                    transform: translate(-50%, -200%) scale(1.5);
+                }
+            }
+
+            @keyframes particleFloat {
+                0% {
+                    opacity: 1;
+                    transform: translate(0, 0) scale(1);
+                }
+                100% {
+                    opacity: 0;
+                    transform: translate(var(--vx), var(--vy)) scale(0.5);
+                }
+            }
+
+            @keyframes levelUpFloat {
+                0% {
+                    opacity: 0;
+                    transform: translate(-50%, -50%) scale(0.5);
+                }
+                20% {
+                    opacity: 1;
+                    transform: translate(-50%, -50%) scale(1.2);
+                }
+                80% {
+                    opacity: 1;
+                    transform: translate(-50%, -50%) scale(1);
+                }
+                100% {
+                    opacity: 0;
+                    transform: translate(-50%, -50%) scale(0.8);
+                }
+            }
+
+            @keyframes celebrationFloat {
+                0% {
+                    opacity: 1;
+                    transform: translateY(0) rotate(0deg);
+                }
+                100% {
+                    opacity: 0;
+                    transform: translateY(-100vh) rotate(720deg);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // 启动游戏
+        document.addEventListener('DOMContentLoaded', () => {
+            new WhackAMoleGame();
+        });
+    </script>
+</body>
+</html>
