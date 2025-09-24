@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>超级玛丽 - 经典复刻版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(to bottom, #87CEEB 0%, #87CEEB 60%, #90EE90 60%, #228B22 100%);
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(to bottom, #87CEEB 0%, #87CEEB 60%, #90EE90 60%, #228B22 100%);
+            overflow: hidden;
+        }
+
+        .game-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            font-weight: bold;
+        }
+
+        .game-stats {
+            display: flex;
+            gap: 30px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 16px;
+        }
+
+        .game-world {
+            position: absolute;
+            width: 3000px;
+            height: 100vh;
+            background: linear-gradient(to bottom, #87CEEB 0%, #87CEEB 60%, #90EE90 60%, #228B22 100%);
+        }
+
+        .mario {
+            position: absolute;
+            width: 32px;
+            height: 32px;
+            background: #FF0000;
+            border-radius: 4px;
+            z-index: 100;
+            transition: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            border: 2px solid #8B0000;
+            box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .mario.super {
+            width: 32px;
+            height: 48px;
+            font-size: 28px;
+        }
+
+        .mario.fire {
+            background: linear-gradient(45deg, #FF4500, #FFD700);
+            box-shadow: 0 0 15px rgba(255, 69, 0, 0.6);
+        }
+
+        .platform {
+            position: absolute;
+            background: #8B4513;
+            border: 2px solid #654321;
+            border-radius: 4px;
+        }
+
+        .ground {
+            position: absolute;
+            background: #228B22;
+            border-top: 3px solid #32CD32;
+        }
+
+        .pipe {
+            position: absolute;
+            background: linear-gradient(to right, #008000, #00FF00);
+            border: 3px solid #006400;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .enemy {
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            background: #8B4513;
+            border-radius: 50% 50% 20% 20%;
+            border: 2px solid #654321;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .goomba {
+            background: #8B4513;
+            border-radius: 50% 50% 20% 20%;
+        }
+
+        .koopa {
+            background: #00FF00;
+            border-radius: 50%;
+        }
+
+        .item {
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            animation: itemFloat 2s ease-in-out infinite;
+        }
+
+        .mushroom {
+            background: linear-gradient(45deg, #FF0000, #FF6666);
+            border: 2px solid #8B0000;
+        }
+
+        .fire-flower {
+            background: linear-gradient(45deg, #FF4500, #FFD700);
+            border: 2px solid #FF6347;
+            box-shadow: 0 0 10px rgba(255, 69, 0, 0.5);
+        }
+
+        .coin {
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            border: 2px solid #FF8C00;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .star {
+            background: linear-gradient(45deg, #FFD700, #FFFF00);
+            border: 2px solid #FFA500;
+            border-radius: 50%;
+            animation: starRotate 1s linear infinite;
+            box-shadow: 0 0 15px rgba(255, 255, 0, 0.7);
+        }
+
+        .brick {
+            position: absolute;
+            width: 32px;
+            height: 32px;
+            background: #CD853F;
+            border: 2px solid #8B4513;
+            background-image:
+                linear-gradient(90deg, rgba(139, 69, 19, 0.3) 50%, transparent 50%),
+                linear-gradient(rgba(139, 69, 19, 0.3) 50%, transparent 50%);
+            background-size: 8px 8px;
+        }
+
+        .question-block {
+            position: absolute;
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            border: 2px solid #FF8C00;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: #8B4513;
+            animation: questionPulse 1s ease-in-out infinite;
+        }
+
+        .fireball {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: radial-gradient(circle, #FF4500, #FFD700);
+            border-radius: 50%;
+            z-index: 80;
+            box-shadow: 0 0 10px rgba(255, 69, 0, 0.8);
+            animation: fireballSpin 0.5s linear infinite;
+        }
+
+        .particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #FFD700;
+            border-radius: 50%;
+            z-index: 90;
+            animation: particleFloat 1s ease-out forwards;
+        }
+
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 50px;
+            opacity: 0.8;
+            z-index: 5;
+        }
+
+        .castle {
+            position: absolute;
+            background: #696969;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .flag {
+            position: absolute;
+            width: 8px;
+            background: #8B4513;
+        }
+
+        .flag-top {
+            position: absolute;
+            background: #FF0000;
+            width: 32px;
+            height: 20px;
+        }
+
+        .start-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #FF0000, #FFD700);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            color: white;
+            text-align: center;
+        }
+
+        .start-screen h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+            animation: titleGlow 2s ease-in-out infinite alternate;
+        }
+
+        .start-btn {
+            background: linear-gradient(45deg, #FF0000, #FF6666);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .instructions {
+            margin-top: 30px;
+            line-height: 1.8;
+            opacity: 0.9;
+        }
+
+        .game-over {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            border: 3px solid #FFD700;
+            z-index: 1500;
+            display: none;
+        }
+
+        .game-over h2 {
+            font-size: 32px;
+            margin-bottom: 20px;
+            color: #FF6666;
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 500;
+        }
+
+        /* 动画效果 */
+        @keyframes titleGlow {
+            from { text-shadow: 3px 3px 6px rgba(0,0,0,0.5), 0 0 20px #FFD700; }
+            to { text-shadow: 3px 3px 6px rgba(0,0,0,0.5), 0 0 30px #FFD700, 0 0 40px #FFD700; }
+        }
+
+        @keyframes itemFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        @keyframes starRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes questionPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes fireballSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes particleFloat {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-30px) scale(0.5);
+            }
+        }
+
+        @keyframes enemySquish {
+            0% { transform: scaleY(1); }
+            50% { transform: scaleY(0.3); }
+            100% { transform: scaleY(0); opacity: 0; }
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 768px) {
+            .game-header {
+                padding: 8px 15px;
+                font-size: 14px;
+            }
+
+            .stat-item {
+                font-size: 14px;
+                gap: 3px;
+            }
+
+            .game-stats {
+                gap: 15px;
+            }
+
+            .controls {
+                display: none;
+            }
+
+            .mario {
+                width: 28px;
+                height: 28px;
+                font-size: 20px;
+            }
+
+            .mario.super {
+                height: 42px;
+            }
+        }
+
+        /* 无敌状态闪烁 */
+        .mario.invincible {
+            animation: invincibleBlink 0.1s infinite;
+        }
+
+        @keyframes invincibleBlink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+
+        /* 摄像头跟随效果 */
+        .camera-follow {
+            transition: transform 0.1s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="start-screen" id="startScreen">
+        <h1>🍄 超级玛丽 🍄</h1>
+        <p style="font-size: 24px; margin-bottom: 30px;">经典复刻版</p>
+        <button class="start-btn" onclick="startGame()">开始游戏</button>
+        <div class="instructions">
+            <p>🎮 操作说明：</p>
+            <p>A/D 或 ←/→ - 左右移动</p>
+            <p>W 或 ↑ 或 空格 - 跳跃</p>
+            <p>S 或 ↓ - 射击火球（火花玛丽状态）</p>
+            <p><br>🎯 游戏目标：</p>
+            <p>收集金币，吃道具变强，消灭敌人，到达终点！</p>
+        </div>
+    </div>
+
+    <div class="game-container" id="gameContainer">
+        <div class="game-header">
+            <div class="game-title">🍄 Super Mario</div>
+            <div class="game-stats">
+                <div class="stat-item">
+                    <span>🪙</span>
+                    <span id="coins">0</span>
+                </div>
+                <div class="stat-item">
+                    <span>🎯 得分:</span>
+                    <span id="score">0</span>
+                </div>
+                <div class="stat-item">
+                    <span>❤️ 生命:</span>
+                    <span id="lives">3</span>
+                </div>
+                <div class="stat-item">
+                    <span>🕐 时间:</span>
+                    <span id="time">400</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-world" id="gameWorld">
+            <!-- 游戏世界将在这里动态生成 -->
+        </div>
+
+        <div class="controls">
+            <div>A/D: 移动 | W/空格: 跳跃 | S: 射击</div>
+        </div>
+
+        <div class="game-over" id="gameOver">
+            <h2>游戏结束</h2>
+            <p>最终得分: <span id="finalScore">0</span></p>
+            <p>收集金币: <span id="finalCoins">0</span></p>
+            <button class="start-btn" onclick="restartGame()">重新开始</button>
+        </div>
+    </div>
+
+    <script>
+        class SuperMario {
+            constructor() {
+                this.gameContainer = document.getElementById('gameContainer');
+                this.gameWorld = document.getElementById('gameWorld');
+                this.gameStarted = false;
+                this.gameOver = false;
+                this.gamePaused = false;
+
+                // 游戏状态
+                this.score = 0;
+                this.coins = 0;
+                this.lives = 3;
+                this.time = 400;
+                this.level = 1;
+
+                // 玛丽状态
+                this.mario = {
+                    x: 100,
+                    y: 400,
+                    width: 32,
+                    height: 32,
+                    vx: 0,
+                    vy: 0,
+                    onGround: false,
+                    facing: 'right',
+                    state: 'small', // small, super, fire
+                    invincible: false,
+                    invincibleTime: 0,
+                    element: null
+                };
+
+                // 游戏对象
+                this.platforms = [];
+                this.enemies = [];
+                this.items = [];
+                this.blocks = [];
+                this.fireballs = [];
+                this.particles = [];
+
+                // 物理常数
+                this.gravity = 0.8;
+                this.jumpPower = -15;
+                this.moveSpeed = 5;
+                this.maxVelocity = 8;
+
+                // 控制
+                this.keys = {};
+                this.lastShotTime = 0;
+
+                // 摄像头
+                this.camera = { x: 0, y: 0 };
+
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.createLevel();
+                this.startTimer();
+            }
+
+            setupEventListeners() {
+                document.addEventListener('keydown', (e) => {
+                    this.keys[e.key.toLowerCase()] = true;
+                    this.keys[e.code] = true;
+
+                    if (e.key === ' ') {
+                        e.preventDefault();
+                        this.jump();
+                    }
+
+                    if (e.key.toLowerCase() === 's' || e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        this.shoot();
+                    }
+                });
+
+                document.addEventListener('keyup', (e) => {
+                    this.keys[e.key.toLowerCase()] = false;
+                    this.keys[e.code] = false;
+                });
+
+                // 触摸控制
+                let touchStartX = 0;
+                let touchStartY = 0;
+
+                this.gameContainer.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    const touch = e.touches[0];
+                    touchStartX = touch.clientX;
+                    touchStartY = touch.clientY;
+                });
+
+                this.gameContainer.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                    const touch = e.changedTouches[0];
+                    const deltaX = touch.clientX - touchStartX;
+                    const deltaY = touch.clientY - touchStartY;
+                    const threshold = 30;
+
+                    if (Math.abs(deltaX) > threshold) {
+                        // 左右移动
+                        this.keys[deltaX > 0 ? 'd' : 'a'] = true;
+                        setTimeout(() => {
+                            this.keys[deltaX > 0 ? 'd' : 'a'] = false;
+                        }, 200);
+                    } else if (deltaY < -threshold) {
+                        // 向上滑动 - 跳跃
+                        this.jump();
+                    } else if (deltaY > threshold) {
+                        // 向下滑动 - 射击
+                        this.shoot();
+                    } else {
+                        // 点击 - 跳跃
+                        this.jump();
+                    }
+                });
+            }
+
+            createLevel() {
+                // 创建玛丽
+                this.mario.element = this.createElement('div', 'mario', '🔴');
+                this.updateMarioDisplay();
+
+                // 创建地面
+                for (let i = 0; i < 100; i++) {
+                    this.platforms.push({
+                        x: i * 32,
+                        y: window.innerHeight - 64,
+                        width: 32,
+                        height: 64,
+                        type: 'ground',
+                        element: this.createElement('div', 'ground', '', {
+                            left: i * 32 + 'px',
+                            top: window.innerHeight - 64 + 'px',
+                            width: '32px',
+                            height: '64px'
+                        })
+                    });
+                }
+
+                // 创建平台
+                this.createPlatforms();
+
+                // 创建敌人
+                this.createEnemies();
+
+                // 创建道具块
+                this.createBlocks();
+
+                // 创建装饰
+                this.createDecorations();
+
+                // 开始游戏循环
+                this.gameLoop();
+            }
+
+            createPlatforms() {
+                const platformData = [
+                    {x: 400, y: window.innerHeight - 200, width: 128, height: 32},
+                    {x: 600, y: window.innerHeight - 280, width: 96, height: 32},
+                    {x: 800, y: window.innerHeight - 200, width: 128, height: 32},
+                    {x: 1000, y: window.innerHeight - 320, width: 96, height: 32},
+                    {x: 1200, y: window.innerHeight - 160, width: 160, height: 32},
+                    {x: 1500, y: window.innerHeight - 240, width: 128, height: 32},
+                    {x: 1800, y: window.innerHeight - 200, width: 96, height: 32},
+                    {x: 2000, y: window.innerHeight - 280, width: 128, height: 32},
+                    {x: 2300, y: window.innerHeight - 180, width: 160, height: 32},
+                ];
+
+                platformData.forEach(data => {
+                    this.platforms.push({
+                        x: data.x,
+                        y: data.y,
+                        width: data.width,
+                        height: data.height,
+                        type: 'platform',
+                        element: this.createElement('div', 'platform', '', {
+                            left: data.x + 'px',
+                            top: data.y + 'px',
+                            width: data.width + 'px',
+                            height: data.height + 'px'
+                        })
+                    });
+                });
+
+                // 创建管道
+                const pipes = [
+                    {x: 700, height: 120},
+                    {x: 1300, height: 150},
+                    {x: 1900, height: 100},
+                    {x: 2500, height: 180}
+                ];
+
+                pipes.forEach(pipe => {
+                    this.platforms.push({
+                        x: pipe.x,
+                        y: window.innerHeight - 64 - pipe.height,
+                        width: 64,
+                        height: pipe.height,
+                        type: 'pipe',
+                        element: this.createElement('div', 'pipe', '', {
+                            left: pipe.x + 'px',
+                            top: window.innerHeight - 64 - pipe.height + 'px',
+                            width: '64px',
+                            height: pipe.height + 'px'
+                        })
+                    });
+                });
+            }
+
+            createEnemies() {
+                const enemyPositions = [
+                    {x: 350, type: 'goomba'},
+                    {x: 550, type: 'goomba'},
+                    {x: 750, type: 'koopa'},
+                    {x: 950, type: 'goomba'},
+                    {x: 1150, type: 'koopa'},
+                    {x: 1350, type: 'goomba'},
+                    {x: 1550, type: 'goomba'},
+                    {x: 1750, type: 'koopa'},
+                    {x: 1950, type: 'goomba'},
+                    {x: 2150, type: 'koopa'},
+                    {x: 2350, type: 'goomba'},
+                ];
+
+                enemyPositions.forEach(pos => {
+                    const enemy = {
+                        x: pos.x,
+                        y: window.innerHeight - 64 - 28,
+                        width: 28,
+                        height: 28,
+                        vx: -1,
+                        vy: 0,
+                        type: pos.type,
+                        alive: true,
+                        element: this.createElement('div', `enemy ${pos.type}`, pos.type === 'goomba' ? '🍄' : '🐢')
+                    };
+
+                    enemy.element.style.left = enemy.x + 'px';
+                    enemy.element.style.top = enemy.y + 'px';
+                    this.enemies.push(enemy);
+                });
+            }
+
+            createBlocks() {
+                const blockData = [
+                    {x: 300, y: window.innerHeight - 200, type: 'question', item: 'coin'},
+                    {x: 332, y: window.innerHeight - 200, type: 'brick'},
+                    {x: 364, y: window.innerHeight - 200, type: 'question', item: 'mushroom'},
+                    {x: 396, y: window.innerHeight - 200, type: 'brick'},
+
+                    {x: 500, y: window.innerHeight - 300, type: 'question', item: 'coin'},
+                    {x: 532, y: window.innerHeight - 300, type: 'question', item: 'fire-flower'},
+
+                    {x: 900, y: window.innerHeight - 250, type: 'brick'},
+                    {x: 932, y: window.innerHeight - 250, type: 'question', item: 'star'},
+                    {x: 964, y: window.innerHeight - 250, type: 'brick'},
+
+                    {x: 1400, y: window.innerHeight - 200, type: 'question', item: 'coin'},
+                    {x: 1432, y: window.innerHeight - 200, type: 'question', item: 'coin'},
+                    {x: 1464, y: window.innerHeight - 200, type: 'question', item: 'mushroom'},
+
+                    {x: 1700, y: window.innerHeight - 280, type: 'brick'},
+                    {x: 1732, y: window.innerHeight - 280, type: 'question', item: 'fire-flower'},
+                    {x: 1764, y: window.innerHeight - 280, type: 'brick'},
+
+                    {x: 2100, y: window.innerHeight - 220, type: 'question', item: 'star'},
+                    {x: 2200, y: window.innerHeight - 180, type: 'question', item: 'coin'},
+                    {x: 2300, y: window.innerHeight - 250, type: 'question', item: 'fire-flower'},
+                ];
+
+                blockData.forEach(data => {
+                    const block = {
+                        x: data.x,
+                        y: data.y,
+                        width: 32,
+                        height: 32,
+                        type: data.type,
+                        item: data.item,
+                        hit: false,
+                        element: this.createElement('div', data.type === 'question' ? 'question-block' : 'brick', data.type === 'question' ? '?' : '')
+                    };
+
+                    block.element.style.left = block.x + 'px';
+                    block.element.style.top = block.y + 'px';
+                    this.blocks.push(block);
+                });
+            }
+
+            createDecorations() {
+                // 创建云朵
+                for (let i = 0; i < 20; i++) {
+                    const cloud = this.createElement('div', 'cloud', '', {
+                        left: Math.random() * 2500 + 'px',
+                        top: Math.random() * 200 + 50 + 'px',
+                        width: Math.random() * 80 + 60 + 'px',
+                        height: Math.random() * 40 + 30 + 'px'
+                    });
+                }
+
+                // 创建终点城堡
+                const castle = this.createElement('div', 'castle', '🏰', {
+                    left: '2700px',
+                    top: window.innerHeight - 200 + 'px',
+                    width: '120px',
+                    height: '136px',
+                    fontSize: '80px'
+                });
+
+                // 创建旗杆
+                const flag = this.createElement('div', 'flag', '', {
+                    left: '2600px',
+                    top: window.innerHeight - 300 + 'px',
+                    height: '236px'
+                });
+
+                const flagTop = this.createElement('div', 'flag-top', '🚩', {
+                    left: '2608px',
+                    top: window.innerHeight - 300 + 'px'
+                });
+            }
+
+            createElement(tag, className, content = '', styles = {}) {
+                const element = document.createElement(tag);
+                element.className = className;
+                if (content) element.textContent = content;
+
+                Object.keys(styles).forEach(key => {
+                    element.style[key] = styles[key];
+                });
+
+                this.gameWorld.appendChild(element);
+                return element;
+            }
+
+            gameLoop() {
+                if (!this.gameStarted || this.gameOver || this.gamePaused) {
+                    requestAnimationFrame(() => this.gameLoop());
+                    return;
+                }
+
+                this.handleInput();
+                this.updatePhysics();
+                this.updateEnemies();
+                this.updateFireballs();
+                this.updateParticles();
+                this.checkCollisions();
+                this.updateCamera();
+                this.updateDisplay();
+                this.checkWinCondition();
+
+                requestAnimationFrame(() => this.gameLoop());
+            }
+
+            handleInput() {
+                // 左右移动
+                if (this.keys['a'] || this.keys['ArrowLeft']) {
+                    this.mario.vx = Math.max(this.mario.vx - 0.5, -this.moveSpeed);
+                    this.mario.facing = 'left';
+                } else if (this.keys['d'] || this.keys['ArrowRight']) {
+                    this.mario.vx = Math.min(this.mario.vx + 0.5, this.moveSpeed);
+                    this.mario.facing = 'right';
+                } else {
+                    // 摩擦力
+                    this.mario.vx *= 0.8;
+                }
+
+                // 跳跃
+                if ((this.keys['w'] || this.keys['ArrowUp'] || this.keys[' ']) && this.mario.onGround) {
+                    this.jump();
+                }
+            }
+
+            jump() {
+                if (this.mario.onGround) {
+                    this.mario.vy = this.jumpPower;
+                    this.mario.onGround = false;
+                }
+            }
+
+            shoot() {
+                if (this.mario.state !== 'fire') return;
+                if (Date.now() - this.lastShotTime < 300) return;
+
+                const fireball = {
+                    x: this.mario.x + (this.mario.facing === 'right' ? this.mario.width : 0),
+                    y: this.mario.y + this.mario.height / 2,
+                    width: 16,
+                    height: 16,
+                    vx: this.mario.facing === 'right' ? 8 : -8,
+                    vy: -2,
+                    element: this.createElement('div', 'fireball')
+                };
+
+                fireball.element.style.left = fireball.x + 'px';
+                fireball.element.style.top = fireball.y + 'px';
+                this.fireballs.push(fireball);
+                this.lastShotTime = Date.now();
+            }
+
+            updatePhysics() {
+                // 应用重力
+                if (!this.mario.onGround) {
+                    this.mario.vy += this.gravity;
+                }
+
+                // 限制最大速度
+                this.mario.vy = Math.min(this.mario.vy, 15);
+
+                // 更新位置
+                this.mario.x += this.mario.vx;
+                this.mario.y += this.mario.vy;
+
+                // 边界检查
+                this.mario.x = Math.max(0, Math.min(this.mario.x, 2800));
+
+                // 平台碰撞检测
+                this.mario.onGround = false;
+                this.platforms.forEach(platform => {
+                    if (this.isColliding(this.mario, platform)) {
+                        // 从上方着陆
+                        if (this.mario.vy > 0 && this.mario.y < platform.y) {
+                            this.mario.y = platform.y - this.mario.height;
+                            this.mario.vy = 0;
+                            this.mario.onGround = true;
+                        }
+                        // 从下方碰撞
+                        else if (this.mario.vy < 0 && this.mario.y > platform.y) {
+                            this.mario.y = platform.y + platform.height;
+                            this.mario.vy = 0;
+                        }
+                        // 左右碰撞
+                        else if (this.mario.vx > 0) {
+                            this.mario.x = platform.x - this.mario.width;
+                        } else if (this.mario.vx < 0) {
+                            this.mario.x = platform.x + platform.width;
+                        }
+                    }
+                });
+
+                // 掉出地图检查
+                if (this.mario.y > window.innerHeight + 100) {
+                    this.loseLife();
+                }
+
+                // 无敌时间递减
+                if (this.mario.invincible) {
+                    this.mario.invincibleTime--;
+                    if (this.mario.invincibleTime <= 0) {
+                        this.mario.invincible = false;
+                        this.mario.element.classList.remove('invincible');
+                    }
+                }
+            }
+
+            updateEnemies() {
+                this.enemies.forEach((enemy, index) => {
+                    if (!enemy.alive) return;
+
+                    // 敌人移动
+                    enemy.x += enemy.vx;
+                    enemy.vy += this.gravity;
+
+                    // 平台碰撞检测
+                    let onPlatform = false;
+                    this.platforms.forEach(platform => {
+                        if (this.isColliding(enemy, platform)) {
+                            if (enemy.vy > 0 && enemy.y < platform.y) {
+                                enemy.y = platform.y - enemy.height;
+                                enemy.vy = 0;
+                                onPlatform = true;
+                            } else if (enemy.vx > 0) {
+                                enemy.x = platform.x - enemy.width;
+                                enemy.vx = -enemy.vx;
+                            } else if (enemy.vx < 0) {
+                                enemy.x = platform.x + platform.width;
+                                enemy.vx = -enemy.vx;
+                            }
+                        }
+                    });
+
+                    // 边缘检测 - 敌人不会掉下平台
+                    if (onPlatform) {
+                        const nextX = enemy.x + enemy.vx;
+                        let willFall = true;
+                        this.platforms.forEach(platform => {
+                            if (nextX + enemy.width > platform.x &&
+                                nextX < platform.x + platform.width &&
+                                Math.abs(enemy.y + enemy.height - platform.y) < 10) {
+                                willFall = false;
+                            }
+                        });
+                        if (willFall) {
+                            enemy.vx = -enemy.vx;
+                        }
+                    }
+
+                    enemy.y += enemy.vy;
+
+                    // 更新显示
+                    enemy.element.style.left = enemy.x + 'px';
+                    enemy.element.style.top = enemy.y + 'px';
+
+                    // 移除超出边界的敌人
+                    if (enemy.y > window.innerHeight + 100) {
+                        this.removeEnemy(index);
+                    }
+                });
+            }
+
+            updateFireballs() {
+                this.fireballs.forEach((fireball, index) => {
+                    fireball.x += fireball.vx;
+                    fireball.y += fireball.vy;
+                    fireball.vy += 0.3; // 重力
+
+                    // 平台碰撞
+                    this.platforms.forEach(platform => {
+                        if (this.isColliding(fireball, platform) && fireball.vy > 0) {
+                            fireball.vy = -8; // 弹跳
+                        }
+                    });
+
+                    // 更新显示
+                    fireball.element.style.left = fireball.x + 'px';
+                    fireball.element.style.top = fireball.y + 'px';
+
+                    // 移除超出边界的火球
+                    if (fireball.x < -50 || fireball.x > 3000 || fireball.y > window.innerHeight + 100) {
+                        this.removeFireball(index);
+                    }
+                });
+            }
+
+            updateParticles() {
+                this.particles.forEach((particle, index) => {
+                    particle.life--;
+                    if (particle.life <= 0) {
+                        if (particle.element.parentNode) {
+                            particle.element.parentNode.removeChild(particle.element);
+                        }
+                        this.particles.splice(index, 1);
+                    }
+                });
+            }
+
+            checkCollisions() {
+                // 玛丽与敌人碰撞
+                this.enemies.forEach((enemy, index) => {
+                    if (!enemy.alive) return;
+
+                    if (this.isColliding(this.mario, enemy)) {
+                        if (this.mario.vy > 0 && this.mario.y < enemy.y) {
+                            // 踩踏敌人
+                            this.mario.vy = -8; // 小跳
+                            this.killEnemy(index);
+                            this.addScore(100);
+                        } else if (!this.mario.invincible) {
+                            // 玛丽受伤
+                            this.hitMario();
+                        }
+                    }
+                });
+
+                // 火球与敌人碰撞
+                this.fireballs.forEach((fireball, fIndex) => {
+                    this.enemies.forEach((enemy, eIndex) => {
+                        if (enemy.alive && this.isColliding(fireball, enemy)) {
+                            this.killEnemy(eIndex);
+                            this.removeFireball(fIndex);
+                            this.addScore(200);
+                        }
+                    });
+                });
+
+                // 玛丽与道具碰撞
+                this.items.forEach((item, index) => {
+                    if (this.isColliding(this.mario, item)) {
+                        this.collectItem(item, index);
+                    }
+                });
+
+                // 玛丽与方块碰撞
+                this.blocks.forEach((block, index) => {
+                    if (this.isColliding(this.mario, block)) {
+                        if (this.mario.vy < 0 && this.mario.y > block.y) {
+                            // 从下方撞击
+                            this.hitBlock(block, index);
+                            this.mario.y = block.y + block.height;
+                            this.mario.vy = 0;
+                        }
+                    }
+                });
+            }
+
+            hitBlock(block, index) {
+                if (block.hit) return;
+
+                block.hit = true;
+
+                if (block.type === 'question') {
+                    block.element.textContent = '';
+                    block.element.style.background = '#8B4513';
+
+                    if (block.item) {
+                        this.spawnItem(block.x, block.y - 32, block.item);
+                    }
+                } else if (block.type === 'brick') {
+                    if (this.mario.state !== 'small') {
+                        // 大玛丽可以破坏砖块
+                        this.removeBlock(index);
+                        this.addScore(50);
+                        this.createParticles(block.x + 16, block.y + 16);
+                    }
+                }
+            }
+
+            spawnItem(x, y, type) {
+                const item = {
+                    x: x,
+                    y: y,
+                    width: 28,
+                    height: 28,
+                    type: type,
+                    vx: type === 'mushroom' ? 2 : 0,
+                    vy: 0,
+                    element: this.createElement('div', `item ${type}`)
+                };
+
+                // 设置道具图标
+                switch (type) {
+                    case 'mushroom':
+                        item.element.textContent = '🍄';
+                        break;
+                    case 'fire-flower':
+                        item.element.textContent = '🌸';
+                        break;
+                    case 'coin':
+                        item.element.textContent = '🪙';
+                        break;
+                    case 'star':
+                        item.element.textContent = '⭐';
+                        break;
+                }
+
+                item.element.style.left = item.x + 'px';
+                item.element.style.top = item.y + 'px';
+                this.items.push(item);
+
+                // 道具向上移动动画
+                if (type !== 'coin') {
+                    let moveUp = 0;
+                    const moveInterval = setInterval(() => {
+                        moveUp += 2;
+                        item.y -= 2;
+                        item.element.style.top = item.y + 'px';
+                        if (moveUp >= 32) {
+                            clearInterval(moveInterval);
+                        }
+                    }, 50);
+                }
+            }
+
+            collectItem(item, index) {
+                switch (item.type) {
+                    case 'coin':
+                        this.coins++;
+                        this.addScore(200);
+                        if (this.coins % 100 === 0) {
+                            this.lives++;
+                        }
+                        break;
+                    case 'mushroom':
+                        if (this.mario.state === 'small') {
+                            this.mario.state = 'super';
+                            this.mario.height = 48;
+                        }
+                        this.addScore(1000);
+                        break;
+                    case 'fire-flower':
+                        this.mario.state = 'fire';
+                        this.mario.height = 48;
+                        this.addScore(1000);
+                        break;
+                    case 'star':
+                        this.mario.invincible = true;
+                        this.mario.invincibleTime = 600; // 10秒
+                        this.mario.element.classList.add('invincible');
+                        this.addScore(1000);
+                        break;
+                }
+
+                this.updateMarioDisplay();
+                this.removeItem(index);
+                this.createParticles(item.x + 14, item.y + 14);
+            }
+
+            hitMario() {
+                if (this.mario.state === 'fire') {
+                    this.mario.state = 'super';
+                } else if (this.mario.state === 'super') {
+                    this.mario.state = 'small';
+                    this.mario.height = 32;
+                } else {
+                    this.loseLife();
+                    return;
+                }
+
+                this.mario.invincible = true;
+                this.mario.invincibleTime = 180; // 3秒
+                this.mario.element.classList.add('invincible');
+                this.updateMarioDisplay();
+            }
+
+            loseLife() {
+                this.lives--;
+                if (this.lives <= 0) {
+                    this.endGame();
+                } else {
+                    // 重置玛丽位置
+                    this.mario.x = 100;
+                    this.mario.y = 400;
+                    this.mario.vx = 0;
+                    this.mario.vy = 0;
+                    this.mario.state = 'small';
+                    this.mario.height = 32;
+                    this.mario.invincible = true;
+                    this.mario.invincibleTime = 180;
+                    this.mario.element.classList.add('invincible');
+                    this.updateMarioDisplay();
+                }
+            }
+
+            killEnemy(index) {
+                const enemy = this.enemies[index];
+                enemy.alive = false;
+                enemy.element.style.animation = 'enemySquish 0.5s ease-out forwards';
+                this.createParticles(enemy.x + 14, enemy.y + 14);
+
+                setTimeout(() => {
+                    this.removeEnemy(index);
+                }, 500);
+            }
+
+            createParticles(x, y) {
+                for (let i = 0; i < 5; i++) {
+                    const particle = {
+                        x: x + (Math.random() - 0.5) * 20,
+                        y: y + (Math.random() - 0.5) * 20,
+                        life: 30,
+                        element: this.createElement('div', 'particle')
+                    };
+                    particle.element.style.left = particle.x + 'px';
+                    particle.element.style.top = particle.y + 'px';
+                    this.particles.push(particle);
+                }
+            }
+
+            updateCamera() {
+                const targetX = this.mario.x - window.innerWidth / 2;
+                this.camera.x = Math.max(0, Math.min(targetX, 2200));
+                this.gameWorld.style.transform = `translateX(-${this.camera.x}px)`;
+            }
+
+            updateDisplay() {
+                this.updateMarioDisplay();
+                this.updateUI();
+            }
+
+            updateMarioDisplay() {
+                if (!this.mario.element) return;
+
+                this.mario.element.className = `mario ${this.mario.state}`;
+                if (this.mario.invincible) {
+                    this.mario.element.classList.add('invincible');
+                }
+
+                // 更新玛丽图标
+                if (this.mario.state === 'fire') {
+                    this.mario.element.textContent = '🔥';
+                } else if (this.mario.state === 'super') {
+                    this.mario.element.textContent = '🟢';
+                } else {
+                    this.mario.element.textContent = '🔴';
+                }
+
+                this.mario.element.style.left = this.mario.x + 'px';
+                this.mario.element.style.top = this.mario.y + 'px';
+                this.mario.element.style.transform = this.mario.facing === 'left' ? 'scaleX(-1)' : 'scaleX(1)';
+            }
+
+            updateUI() {
+                document.getElementById('score').textContent = this.score;
+                document.getElementById('coins').textContent = this.coins;
+                document.getElementById('lives').textContent = this.lives;
+                document.getElementById('time').textContent = this.time;
+            }
+
+            checkWinCondition() {
+                // 到达城堡获胜
+                if (this.mario.x >= 2700) {
+                    this.winGame();
+                }
+            }
+
+            winGame() {
+                this.gameOver = true;
+                this.addScore(this.time * 50); // 时间奖励
+
+                // 显示胜利信息
+                const gameOverDiv = document.getElementById('gameOver');
+                gameOverDiv.querySelector('h2').textContent = '恭喜通关！';
+                gameOverDiv.querySelector('h2').style.color = '#00FF00';
+                document.getElementById('finalScore').textContent = this.score;
+                document.getElementById('finalCoins').textContent = this.coins;
+                gameOverDiv.style.display = 'block';
+            }
+
+            endGame() {
+                this.gameOver = true;
+                document.getElementById('finalScore').textContent = this.score;
+                document.getElementById('finalCoins').textContent = this.coins;
+                document.getElementById('gameOver').style.display = 'block';
+            }
+
+            startTimer() {
+                setInterval(() => {
+                    if (this.gameStarted && !this.gameOver && !this.gamePaused) {
+                        this.time--;
+                        if (this.time <= 0) {
+                            this.loseLife();
+                            this.time = 400;
+                        }
+                    }
+                }, 1000);
+            }
+
+            addScore(points) {
+                this.score += points;
+            }
+
+            isColliding(obj1, obj2) {
+                return obj1.x < obj2.x + obj2.width &&
+                       obj1.x + obj1.width > obj2.x &&
+                       obj1.y < obj2.y + obj2.height &&
+                       obj1.y + obj1.height > obj2.y;
+            }
+
+            removeEnemy(index) {
+                if (this.enemies[index] && this.enemies[index].element.parentNode) {
+                    this.enemies[index].element.parentNode.removeChild(this.enemies[index].element);
+                    this.enemies.splice(index, 1);
+                }
+            }
+
+            removeFireball(index) {
+                if (this.fireballs[index] && this.fireballs[index].element.parentNode) {
+                    this.fireballs[index].element.parentNode.removeChild(this.fireballs[index].element);
+                    this.fireballs.splice(index, 1);
+                }
+            }
+
+            removeItem(index) {
+                if (this.items[index] && this.items[index].element.parentNode) {
+                    this.items[index].element.parentNode.removeChild(this.items[index].element);
+                    this.items.splice(index, 1);
+                }
+            }
+
+            removeBlock(index) {
+                if (this.blocks[index] && this.blocks[index].element.parentNode) {
+                    this.blocks[index].element.parentNode.removeChild(this.blocks[index].element);
+                    this.blocks.splice(index, 1);
+                }
+            }
+
+            restart() {
+                // 清理所有游戏元素
+                this.gameWorld.innerHTML = '';
+
+                // 重置游戏状态
+                this.gameOver = false;
+                this.score = 0;
+                this.coins = 0;
+                this.lives = 3;
+                this.time = 400;
+
+                // 重置玛丽
+                this.mario = {
+                    x: 100,
+                    y: 400,
+                    width: 32,
+                    height: 32,
+                    vx: 0,
+                    vy: 0,
+                    onGround: false,
+                    facing: 'right',
+                    state: 'small',
+                    invincible: false,
+                    invincibleTime: 0,
+                    element: null
+                };
+
+                // 重置数组
+                this.platforms = [];
+                this.enemies = [];
+                this.items = [];
+                this.blocks = [];
+                this.fireballs = [];
+                this.particles = [];
+
+                // 重置摄像头
+                this.camera = { x: 0, y: 0 };
+
+                // 隐藏游戏结束界面
+                document.getElementById('gameOver').style.display = 'none';
+
+                // 重新创建关卡
+                this.createLevel();
+            }
+        }
+
+        // 全局变量
+        let game;
+
+        function startGame() {
+            document.getElementById('startScreen').style.display = 'none';
+            game = new SuperMario();
+            game.gameStarted = true;
+        }
+
+        function restartGame() {
+            if (game) {
+                game.restart();
+            }
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            // 游戏在点击开始按钮后初始化
+        });
+    </script>
+</body>
+</html>

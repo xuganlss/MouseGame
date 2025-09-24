@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中文取名神器 - 专业生辰八字起名</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', '微软雅黑', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 背景装饰 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="80" cy="80" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="40" cy="70" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="90" cy="10" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="10" cy="90" r="1" fill="rgba(255,255,255,0.1)"/></svg>') repeat;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-weight: bold;
+        }
+
+        .header .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .header .description {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        .main-content {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .form-section {
+            padding: 30px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            color: #333;
+            margin-bottom: 20px;
+            padding-left: 15px;
+            border-left: 4px solid #667eea;
+            font-weight: bold;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background: white;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-row-three {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .result-section {
+            padding: 30px;
+            display: none;
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .result-content {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .bazi-info {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .bazi-item {
+            text-align: center;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .bazi-item .label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .bazi-item .value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .wuxing-analysis {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .wuxing-item {
+            text-align: center;
+            padding: 15px 10px;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .wuxing-jin { background: linear-gradient(45deg, #FFD700, #FFA500); }
+        .wuxing-mu { background: linear-gradient(45deg, #32CD32, #228B22); }
+        .wuxing-shui { background: linear-gradient(45deg, #4169E1, #191970); }
+        .wuxing-huo { background: linear-gradient(45deg, #FF4500, #DC143C); }
+        .wuxing-tu { background: linear-gradient(45deg, #D2691E, #8B4513); }
+
+        .name-suggestions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .name-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .name-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .name-card .name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .name-card .meaning {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .name-card .score {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-top: 10px;
+            display: inline-block;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .form-section {
+                padding: 20px;
+            }
+
+            .form-row,
+            .form-row-three {
+                grid-template-columns: 1fr;
+            }
+
+            .bazi-info {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .wuxing-analysis {
+                grid-template-columns: repeat(5, 1fr);
+                gap: 5px;
+            }
+
+            .wuxing-item {
+                padding: 10px 5px;
+                font-size: 0.9rem;
+            }
+
+            .name-suggestions {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .loading::after {
+            content: '⏳';
+            font-size: 2rem;
+            display: block;
+            margin-top: 10px;
+            animation: spin 2s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .highlight {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔮 中文取名神器</h1>
+            <div class="subtitle">专业生辰八字起名系统</div>
+            <div class="description">传承千年文化，科学智能取名</div>
+        </div>
+
+        <div class="main-content">
+            <div class="form-section">
+                <div class="section-title">👶 宝宝信息</div>
+
+                <div class="form-group">
+                    <label for="surname">👨‍👩‍👧‍👦 姓氏</label>
+                    <input type="text" id="surname" placeholder="请输入姓氏，如：张" maxlength="2">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="gender">👶 性别</label>
+                        <select id="gender">
+                            <option value="">请选择性别</option>
+                            <option value="male">男孩 👦</option>
+                            <option value="female">女孩 👧</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="nameLength">📝 名字字数</label>
+                        <select id="nameLength">
+                            <option value="">请选择字数</option>
+                            <option value="1">单字名（如：张伟）</option>
+                            <option value="2">双字名（如：张伟明）</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="section-title" style="margin-top: 30px;">🐲 出生信息</div>
+
+                <div class="form-group">
+                    <label for="birthDate">📅 出生日期</label>
+                    <input type="date" id="birthDate">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="birthHour">🕐 出生时间</label>
+                        <select id="birthHour">
+                            <option value="">请选择时辰</option>
+                            <option value="0">子时 (23:00-01:00)</option>
+                            <option value="1">丑时 (01:00-03:00)</option>
+                            <option value="2">寅时 (03:00-05:00)</option>
+                            <option value="3">卯时 (05:00-07:00)</option>
+                            <option value="4">辰时 (07:00-09:00)</option>
+                            <option value="5">巳时 (09:00-11:00)</option>
+                            <option value="6">午时 (11:00-13:00)</option>
+                            <option value="7">未时 (13:00-15:00)</option>
+                            <option value="8">申时 (15:00-17:00)</option>
+                            <option value="9">酉时 (17:00-19:00)</option>
+                            <option value="10">戌时 (19:00-21:00)</option>
+                            <option value="11">亥时 (21:00-23:00)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="zodiac">🐅 生肖属相</label>
+                        <select id="zodiac">
+                            <option value="">请选择属相</option>
+                            <option value="鼠">鼠 🐭</option>
+                            <option value="牛">牛 🐮</option>
+                            <option value="虎">虎 🐅</option>
+                            <option value="兔">兔 🐰</option>
+                            <option value="龙">龙 🐲</option>
+                            <option value="蛇">蛇 🐍</option>
+                            <option value="马">马 🐴</option>
+                            <option value="羊">羊 🐑</option>
+                            <option value="猴">猴 🐵</option>
+                            <option value="鸡">鸡 🐔</option>
+                            <option value="狗">狗 🐶</option>
+                            <option value="猪">猪 🐷</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="submit-btn" onclick="generateName()">
+                    ✨ 开始取名
+                </button>
+            </div>
+
+            <div class="result-section" id="resultSection">
+                <div class="loading" id="loading">
+                    正在分析生辰八字和五行属性...
+                </div>
+
+                <div id="results" style="display: none;">
+                    <div class="result-card">
+                        <h3>📊 生辰八字分析</h3>
+                        <div class="result-content">
+                            <div class="bazi-info" id="baziInfo">
+                                <!-- 八字信息将在这里显示 -->
+                            </div>
+                            <div id="baziText"></div>
+                        </div>
+                    </div>
+
+                    <div class="result-card">
+                        <h3>🌟 五行分析</h3>
+                        <div class="result-content">
+                            <div class="wuxing-analysis">
+                                <div class="wuxing-item wuxing-jin" id="wuxing-jin">
+                                    <div>金</div>
+                                    <div id="jin-count">0</div>
+                                </div>
+                                <div class="wuxing-item wuxing-mu" id="wuxing-mu">
+                                    <div>木</div>
+                                    <div id="mu-count">0</div>
+                                </div>
+                                <div class="wuxing-item wuxing-shui" id="wuxing-shui">
+                                    <div>水</div>
+                                    <div id="shui-count">0</div>
+                                </div>
+                                <div class="wuxing-item wuxing-huo" id="wuxing-huo">
+                                    <div>火</div>
+                                    <div id="huo-count">0</div>
+                                </div>
+                                <div class="wuxing-item wuxing-tu" id="wuxing-tu">
+                                    <div>土</div>
+                                    <div id="tu-count">0</div>
+                                </div>
+                            </div>
+                            <div id="wuxingAnalysis"></div>
+                        </div>
+                    </div>
+
+                    <div class="result-card">
+                        <h3>💎 推荐名字</h3>
+                        <div class="result-content">
+                            <div class="name-suggestions" id="nameSuggestions">
+                                <!-- 推荐的名字将在这里显示 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 天干地支数据
+        const tiangan = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+        const dizhi = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+        const shichen = ['子时', '丑时', '寅时', '卯时', '辰时', '巳时', '午时', '未时', '申时', '酉时', '戌时', '亥时'];
+
+        // 五行属性映射
+        const wuxingMap = {
+            '甲': '木', '乙': '木', '丙': '火', '丁': '火', '戊': '土', '己': '土',
+            '庚': '金', '辛': '金', '壬': '水', '癸': '水',
+            '子': '水', '丑': '土', '寅': '木', '卯': '木', '辰': '土', '巳': '火',
+            '午': '火', '未': '土', '申': '金', '酉': '金', '戌': '土', '亥': '水'
+        };
+
+        // 汉字五行属性数据库
+        const hanziWuxing = {
+            '金': ['鑫', '金', '银', '铭', '锐', '钢', '铁', '钧', '锋', '钰', '铃', '镇', '键', '锦', '钱', '铨', '锘', '镜', '钧', '铭', '锐', '铃', '钱', '铭', '锋', '钰', '锦', '镇', '键', '锘', '镜', '钧', '铨'],
+            '木': ['林', '森', '木', '树', '梦', '梅', '柳', '桃', '桂', '榕', '松', '柏', '杨', '桦', '枫', '梧', '槐', '椿', '榛', '栋', '柱', '桓', '桢', '栩', '梓', '楠', '檀', '楚', '杉', '柯', '桐', '榆'],
+            '水': ['海', '江', '河', '湖', '波', '涛', '流', '润', '泽', '清', '洁', '洋', '浩', '淼', '溪', '涌', '浪', '潮', '汪', '沛', '淳', '渊', '源', '泉', '潭', '湿', '滨', '漫', '澜', '潇', '沐', '汐'],
+            '火': ['火', '炎', '焱', '炜', '炫', '煜', '烁', '焕', '烨', '炽', '灿', '烂', '燃', '焰', '燎', '烽', '炳', '昊', '明', '晨', '朝', '旭', '阳', '光', '亮', '晶', '昕', '晓', '昌', '晴', '曦', '暖'],
+            '土': ['土', '地', '山', '岩', '石', '峰', '岳', '坤', '垠', '域', '城', '堡', '坚', '墨', '基', '埋', '培', '增', '堂', '壮', '壁', '垒', '坊', '均', '坛', '垦', '塞', '堤', '墙', '境', '壤', '圃']
+        };
+
+        // 获取生辰八字
+        function getBaZi(date, hour) {
+            const year = date.getFullYear();
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+
+            // 简化的八字计算（实际应用中需要更复杂的农历转换）
+            const yearGan = tiangan[(year - 4) % 10];
+            const yearZhi = dizhi[(year - 4) % 12];
+
+            const monthGan = tiangan[(month + (year - 1900) * 12 - 1) % 10];
+            const monthZhi = dizhi[(month - 1) % 12];
+
+            const dayGan = tiangan[(day - 1) % 10];
+            const dayZhi = dizhi[(day - 1) % 12];
+
+            const hourGan = tiangan[(hour + day - 1) % 10];
+            const hourZhi = dizhi[hour % 12];
+
+            return {
+                year: yearGan + yearZhi,
+                month: monthGan + monthZhi,
+                day: dayGan + dayZhi,
+                hour: hourGan + hourZhi,
+                yearGan, yearZhi, monthGan, monthZhi,
+                dayGan, dayZhi, hourGan, hourZhi
+            };
+        }
+
+        // 分析五行
+        function analyzeWuXing(bazi) {
+            const wuxingCount = { '金': 0, '木': 0, '水': 0, '火': 0, '土': 0 };
+
+            // 统计五行数量
+            [bazi.yearGan, bazi.yearZhi, bazi.monthGan, bazi.monthZhi,
+             bazi.dayGan, bazi.dayZhi, bazi.hourGan, bazi.hourZhi].forEach(char => {
+                const wuxing = wuxingMap[char];
+                if (wuxing) {
+                    wuxingCount[wuxing]++;
+                }
+            });
+
+            // 找出缺失的五行
+            const missing = [];
+            const weak = [];
+            for (const [element, count] of Object.entries(wuxingCount)) {
+                if (count === 0) {
+                    missing.push(element);
+                } else if (count === 1) {
+                    weak.push(element);
+                }
+            }
+
+            return { wuxingCount, missing, weak };
+        }
+
+        // 生成推荐名字
+        function generateRecommendedNames(surname, gender, nameLength, missing, weak) {
+            const names = [];
+            const targetElements = [...missing, ...weak];
+
+            // 根据缺失的五行选择合适的字
+            const availableChars = [];
+            targetElements.forEach(element => {
+                if (hanziWuxing[element]) {
+                    availableChars.push(...hanziWuxing[element]);
+                }
+            });
+
+            // 常用好字
+            const goodChars = {
+                'male': ['伟', '强', '明', '华', '建', '文', '军', '国', '志', '勇', '峰', '磊', '鹏', '涛', '博', '宇', '轩', '昊', '晨', '阳'],
+                'female': ['美', '丽', '雅', '静', '慧', '敏', '洁', '婷', '怡', '琳', '娜', '萍', '艳', '玲', '芳', '红', '莉', '蕾', '欣', '颖']
+            };
+
+            // 生成名字
+            for (let i = 0; i < 6; i++) {
+                let name = surname;
+
+                if (nameLength === '1') {
+                    // 单字名
+                    const char = availableChars.length > 0 && Math.random() > 0.3
+                        ? availableChars[Math.floor(Math.random() * availableChars.length)]
+                        : goodChars[gender][Math.floor(Math.random() * goodChars[gender].length)];
+                    name += char;
+                } else {
+                    // 双字名
+                    for (let j = 0; j < 2; j++) {
+                        const char = availableChars.length > 0 && Math.random() > 0.5
+                            ? availableChars[Math.floor(Math.random() * availableChars.length)]
+                            : goodChars[gender][Math.floor(Math.random() * goodChars[gender].length)];
+                        name += char;
+                    }
+                }
+
+                // 生成寓意和评分
+                const meaning = generateMeaning(name, gender);
+                const score = Math.floor(Math.random() * 20) + 80; // 80-99分
+
+                names.push({ name, meaning, score });
+            }
+
+            return names;
+        }
+
+        // 生成名字寓意
+        function generateMeaning(name, gender) {
+            const meanings = {
+                'male': [
+                    '寓意聪明睿智，前程似锦',
+                    '象征勇敢坚毅，事业有成',
+                    '代表博学多才，德才兼备',
+                    '寓含志向远大，气度不凡',
+                    '象征阳光开朗，福泽深厚'
+                ],
+                'female': [
+                    '寓意美丽优雅，秀外慧中',
+                    '象征温柔贤淑，品德高尚',
+                    '代表聪明伶俐，才华横溢',
+                    '寓含纯洁善良，福慧双全',
+                    '象征如花似玉，蕙质兰心'
+                ]
+            };
+
+            return meanings[gender][Math.floor(Math.random() * meanings[gender].length)];
+        }
+
+        // 主要的取名函数
+        function generateName() {
+            // 获取表单数据
+            const surname = document.getElementById('surname').value.trim();
+            const gender = document.getElementById('gender').value;
+            const nameLength = document.getElementById('nameLength').value;
+            const birthDate = new Date(document.getElementById('birthDate').value);
+            const birthHour = parseInt(document.getElementById('birthHour').value);
+            const zodiac = document.getElementById('zodiac').value;
+
+            // 验证输入
+            if (!surname || !gender || !nameLength || !birthDate || birthHour === '' || !zodiac) {
+                alert('请填写完整的信息！');
+                return;
+            }
+
+            // 显示结果区域和加载状态
+            const resultSection = document.getElementById('resultSection');
+            const loading = document.getElementById('loading');
+            const results = document.getElementById('results');
+
+            resultSection.style.display = 'block';
+            loading.style.display = 'block';
+            results.style.display = 'none';
+
+            // 模拟加载时间
+            setTimeout(() => {
+                // 计算生辰八字
+                const bazi = getBaZi(birthDate, birthHour);
+
+                // 分析五行
+                const wuxingAnalysis = analyzeWuXing(bazi);
+
+                // 显示八字信息
+                displayBaziInfo(bazi, birthDate, shichen[birthHour], zodiac);
+
+                // 显示五行分析
+                displayWuxingAnalysis(wuxingAnalysis);
+
+                // 生成推荐名字
+                const recommendedNames = generateRecommendedNames(surname, gender, nameLength, wuxingAnalysis.missing, wuxingAnalysis.weak);
+                displayNameSuggestions(recommendedNames);
+
+                // 隐藏加载，显示结果
+                loading.style.display = 'none';
+                results.style.display = 'block';
+            }, 2000);
+        }
+
+        // 显示八字信息
+        function displayBaziInfo(bazi, birthDate, shichen, zodiac) {
+            const baziInfo = document.getElementById('baziInfo');
+            const baziText = document.getElementById('baziText');
+
+            baziInfo.innerHTML = `
+                <div class="bazi-item">
+                    <div class="label">年柱</div>
+                    <div class="value">${bazi.year}</div>
+                </div>
+                <div class="bazi-item">
+                    <div class="label">月柱</div>
+                    <div class="value">${bazi.month}</div>
+                </div>
+                <div class="bazi-item">
+                    <div class="label">日柱</div>
+                    <div class="value">${bazi.day}</div>
+                </div>
+                <div class="bazi-item">
+                    <div class="label">时柱</div>
+                    <div class="value">${bazi.hour}</div>
+                </div>
+            `;
+
+            baziText.innerHTML = `
+                <p><strong>出生时间：</strong>${birthDate.getFullYear()}年${birthDate.getMonth()+1}月${birthDate.getDate()}日 ${shichen}</p>
+                <p><strong>生肖属相：</strong>${zodiac}</p>
+                <p><strong>八字命理：</strong>您的宝宝生辰八字为 ${bazi.year} ${bazi.month} ${bazi.day} ${bazi.hour}，请根据五行分析选择合适的名字。</p>
+            `;
+        }
+
+        // 显示五行分析
+        function displayWuxingAnalysis(analysis) {
+            const { wuxingCount, missing, weak } = analysis;
+
+            // 更新五行计数
+            document.getElementById('jin-count').textContent = wuxingCount['金'];
+            document.getElementById('mu-count').textContent = wuxingCount['木'];
+            document.getElementById('shui-count').textContent = wuxingCount['水'];
+            document.getElementById('huo-count').textContent = wuxingCount['火'];
+            document.getElementById('tu-count').textContent = wuxingCount['土'];
+
+            // 生成分析文本
+            const wuxingAnalysis = document.getElementById('wuxingAnalysis');
+            let analysisText = '<p><strong>五行分析结果：</strong></p>';
+
+            if (missing.length > 0) {
+                analysisText += `<p class="warning">⚠️ <strong>五行缺失：</strong><span class="highlight">${missing.join('、')}</span></p>`;
+                analysisText += `<p>建议在取名时选择含有 <span class="highlight">${missing.join('、')}</span> 属性的汉字来补足五行。</p>`;
+            }
+
+            if (weak.length > 0) {
+                analysisText += `<p>📊 <strong>五行偏弱：</strong><span class="highlight">${weak.join('、')}</span></p>`;
+                analysisText += `<p>建议适当考虑 <span class="highlight">${weak.join('、')}</span> 属性的字来加强五行平衡。</p>`;
+            }
+
+            if (missing.length === 0 && weak.length === 0) {
+                analysisText += '<p>✅ <strong>五行平衡良好！</strong>您的宝宝五行分布比较均衡，取名时可以更多考虑寓意和音韵美感。</p>';
+            }
+
+            wuxingAnalysis.innerHTML = analysisText;
+        }
+
+        // 显示推荐名字
+        function displayNameSuggestions(names) {
+            const nameSuggestions = document.getElementById('nameSuggestions');
+
+            nameSuggestions.innerHTML = names.map(nameInfo => `
+                <div class="name-card">
+                    <div class="name">${nameInfo.name}</div>
+                    <div class="meaning">${nameInfo.meaning}</div>
+                    <div class="score">${nameInfo.score}分</div>
+                </div>
+            `).join('');
+        }
+
+        // 自动设置当前日期
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date();
+            const dateString = today.toISOString().split('T')[0];
+            document.getElementById('birthDate').value = dateString;
+        });
+    </script>
+</body>
+</html>
